@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViralSpark AI - Infinite Video Ideas for Creators</title>
+    <meta name="description" content="AI-powered idea generator for TikTok & Instagram creators.">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. CSS VARIABLES & RESET
+           ========================================= */
+        :root {
+            /* Colors */
+            --bg-dark: #050816;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.06);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+
+            /* Accents */
+            --cyan: #00f5ff;
+            --magenta: #ff00ff;
+            --gradient-primary: linear-gradient(135deg, var(--cyan), var(--magenta));
+
+            /* Layout */
+            --container-width: 1120px;
+            --header-height: 80px;
+            --border-radius: 16px;
+
+            /* Effects */
+            --glow-cyan: 0 0 20px rgba(0, 245, 255, 0.3);
+            --glow-magenta: 0 0 20px rgba(255, 0, 255, 0.3);
+            --border-light: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            /* Offset for fixed header */
+            scroll-padding-top: var(--header-height);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+        }
+
+        body {
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* =========================================
+           2. UTILITIES & ANIMATIONS
+           ========================================= */
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.3s ease;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .text-cyan {
+            color: var(--cyan);
+        }
+
+        .text-magenta {
+            color: var(--magenta);
+        }
+
+        .text-gradient {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Background Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            z-index: -1;
+            animation: floatOrb 10s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--cyan);
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--magenta);
+            bottom: 10%;
+            right: -150px;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: #4f46e5;
+            top: 40%;
+            left: 20%;
+            opacity: 0.2;
+            animation-duration: 15s;
+        }
+
+        @keyframes floatOrb {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(30px, 50px) scale(1.1);
+            }
+        }
+
+        /* =========================================
+           3. COMPONENTS (BUTTONS, CARDS)
+           ========================================= */
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--text-main);
+            color: var(--bg-dark);
+            border: 2px solid var(--text-main);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--cyan);
+            border-color: var(--cyan);
+            box-shadow: var(--glow-cyan);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-main);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: var(--border-light);
+            backdrop-filter: blur(12px);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* =========================================
+           4. HEADER
+           ========================================= */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            background: rgba(5, 8, 22, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: var(--cyan);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 1001;
+        }
+
+        .nav-btn {
+            background: linear-gradient(90deg, var(--cyan), #29b6f6);
+            padding: 10px 24px;
+            border-radius: 50px;
+            color: #000;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: none;
+            box-shadow: var(--glow-cyan);
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 245, 255, 0.5);
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-toggle {
+            display: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #fff;
+            z-index: 1002;
+            user-select: none;
+        }
+
+        /* =========================================
+           5. HERO SECTION
+           ========================================= */
+        #hero {
+            padding: 120px 0 100px;
+            display: flex;
+            align-items: center;
+            min-height: 80vh;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            margin-left: auto;
+            margin-right: auto;
+            max-width: 80%;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .credibility {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* =========================================
+           6. PROBLEM SECTION
+           ========================================= */
+        #problem {
+            padding: 100px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .pain-card {
+            border-left: 4px solid var(--magenta);
+        }
+
+        .pain-card h3 {
+            color: #ff4d4d;
+            /* Slight red tint for problem */
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .solution-card {
+            border-left: 4px solid var(--cyan);
+        }
+
+        .solution-card h3 {
+            color: var(--cyan);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .pain-list li {
+            padding: 8px 0;
+            color: var(--text-muted);
+            position: relative;
+            padding-left: 24px;
+        }
+
+        .pain-list li::before {
+            content: '✕';
+            color: var(--magenta);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* =========================================
+           7. HOW IT WORKS
+           ========================================= */
+        #how-it-works {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .step-card {
+            text-align: left;
+            position: relative;
+        }
+
+        .step-number {
+            font-size: 4rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.05);
+            position: absolute;
+            top: -30px;
+            right: 10px;
+            z-index: -1;
+        }
+
+        .step-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: var(--cyan);
+        }
+
+        /* =========================================
+           8. FEATURES
+           ========================================= */
+        #features {
+            padding: 100px 0;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 245, 255, 0.02) 50%, rgba(0, 0, 0, 0) 100%);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 40px 24px;
+        }
+
+        .feature-item:hover {
+            border-color: var(--cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-item h3 {
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+        }
+
+        .feature-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* =========================================
+           9. DEMO & SLIDER
+           ========================================= */
+        #demo {
+            padding: 100px 0;
+            overflow: hidden;
+            /* For scroll */
+        }
+
+        .slider-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Custom Scrollbar hiding for container */
+        .demo-scroll-container {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            padding: 20px 4px 40px 4px;
+            /* Extra bottom padding for shadow */
+            /* Hide Scrollbar */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-behavior: smooth;
+            width: 100%;
+        }
+
+        .demo-scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .demo-card {
+            min-width: 320px;
+            background: #111425;
+            border: 1px solid #2d2d2d;
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.4s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--magenta);
+            box-shadow: var(--glow-magenta);
+        }
+
+        .card-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            width: fit-content;
+        }
+
+        .demo-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .demo-format {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .demo-cta {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--cyan);
+        }
+
+        /* Slider Navigation Buttons */
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(5, 8, 22, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            font-size: 1.2rem;
+            user-select: none;
+        }
+
+        .slider-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            border-color: var(--cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .slider-btn.prev {
+            left: -24px;
+        }
+
+        .slider-btn.next {
+            right: -24px;
+        }
+
+        /* =========================================
+           10. PRICING
+           ========================================= */
+        #pricing {
+            padding: 100px 0;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            align-items: center;
+            /* Vertically center for scale effect */
+        }
+
+        .pricing-card {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .pricing-card.featured {
+            transform: scale(1.05);
+            border: 1px solid var(--cyan);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.15);
+            z-index: 2;
+            background: rgba(0, 245, 255, 0.03);
+        }
+
+        .most-popular {
+            background: var(--cyan);
+            color: #000;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .price {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 16px 0;
+        }
+
+        .price span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .plan-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .plan-tagline {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .features-list {
+            margin-bottom: 32px;
+            text-align: left;
+            padding: 0 16px;
+        }
+
+        .features-list li {
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features-list li::before {
+            content: '✓';
+            color: var(--cyan);
+            font-weight: bold;
+        }
+
+        /* =========================================
+           11. FAQ
+           ========================================= */
+        #faq {
+            padding: 100px 0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            padding: 24px;
+            border: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .faq-item:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .faq-question {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .faq-answer {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* =========================================
+           12. CTA & FOOTER
+           ========================================= */
+        #cta {
+            padding: 120px 0;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(0, 245, 255, 0.08) 0%, transparent 70%);
+        }
+
+        /* Tally iframe styling */
+        .tally-container {
+            max-width: 600px;
+            margin: 40px auto 0;
+        }
+
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-links a {
+            margin-left: 24px;
+        }
+
+        .footer-links a:hover {
+            color: var(--cyan);
+        }
+
+        /* =========================================
+           13. RESPONSIVE DESIGN
+           ========================================= */
+        @media (max-width: 992px) {
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                /* Stack columns */
+            }
+
+            .hero-content h1 {
+                font-size: 2.8rem;
+            }
+
+            .timeline {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+
+            .pricing-card.featured {
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                /* Hidden by default, shown when active */
+                display: none;
+                position: absolute;
+                top: var(--header-height);
+                left: 0;
+                width: 100%;
+                background: #050816;
+                flex-direction: column;
+                padding: 2rem 1.5rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                gap: 24px;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links a {
+                font-size: 1.2rem;
+            }
+
+            .header-right {
+                /* Adjust button size/visibility on mobile if needed */
+            }
+
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+
+            .problem-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            /* Hide Slider buttons on mobile */
+            .slider-btn {
+                display: none;
+            }
+
+            .footer-flex {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links a {
+                margin: 0 12px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/index.css">
+</head>
+
+<body>
+
+    <!-- Ambient Background Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- 1. Header / Navbar -->
+    <header id="top">
+        <div class="container nav-container">
+            <div class="logo text-gradient" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">ViralSpark AI</div>
+
+            <nav class="nav-links">
+                <a href="#how-it-works">How it works</a>
+                <a href="#features">Features</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+
+            <div class="header-right">
+                <a href="#cta" class="nav-btn">Join Waitlist</a>
+                <!-- Mobile Toggle Button -->
+                <div class="mobile-toggle" id="mobileToggle">☰</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. Hero Section -->
+    <section id="hero">
+        <div class="container">
+            <div class="hero-content reveal">
+                <span class="hero-eyebrow">For Creators & Short-Form Killers</span>
+                <h1>Never run out of <span class="text-gradient">video ideas</span> again.</h1>
+                <p>Create unlimited viral TikTok & Instagram content in seconds with AI ideas, hooks, and shotlists
+                    tailored to your niche.</p>
+
+                <div class="hero-buttons">
+                    <a href="https://tally.so/r/Y55y0B" target="_blank" class="btn btn-primary">GET EARLY ACCESS</a>
+                </div>
+
+                <div class="credibility">
+                    <span>⚡ Early access limited to the first 500 creators.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Problem Section -->
+    <section id="problem">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>The hardest part isn’t recording.</h2>
+                <p>It’s knowing what to post every day.</p>
+            </div>
+
+            <div class="problem-grid reveal">
+                <div class="card pain-card">
+                    <h3>Creators are stuck in idea paralysis.</h3>
+                    <ul class="pain-list">
+                        <li>Staring at a blank screen for hours</li>
+                        <li>Scrolling TikTok “for inspiration” instead of posting</li>
+                        <li>Posting randomly and hoping something goes viral</li>
+                        <li>Inconsistent content = slow growth and no brand deals</li>
+                    </ul>
+                </div>
+
+                <div class="card solution-card">
+                    <h3>Your ideas should be your unfair advantage.</h3>
+                    <p style="color: var(--text-muted); margin-top: 16px;">
+                        ViralSpark AI turns your niche, style, and audience into a daily stream of high-performing video
+                        ideas — so you never run out of content again.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. How It Works -->
+    <section id="how-it-works">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>How ViralSpark AI works</h2>
+                <p>From “no idea” to “ready to record” in seconds.</p>
+            </div>
+
+            <div class="timeline reveal">
+                <div class="step-card card">
+                    <span class="step-number">1</span>
+                    <h3>Tell us who you are</h3>
+                    <p style="color: var(--text-muted)">Select your niche, platform, and content style — fashion,
+                        fitness, education, POV, storytime, and more.</p>
+                </div>
+                <div class="step-card card">
+                    <span class="step-number">2</span>
+                    <h3>Generate ideas with one click</h3>
+                    <p style="color: var(--text-muted)">ViralSpark AI creates 20–50 video ideas with hooks, angles, and
+                        formats optimized for TikTok & Instagram.</p>
+                </div>
+                <div class="step-card card">
+                    <span class="step-number">3</span>
+                    <h3>Get scripts & shotlists</h3>
+                    <p style="color: var(--text-muted)">Each idea comes with a hook, talking points, camera directions,
+                        and CTA so you can record instantly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Features Section -->
+    <section id="features">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Built for creators who want speed and results.</h2>
+            </div>
+
+            <div class="features-grid reveal">
+                <div class="card feature-item">
+                    <span class="feature-icon">🔥</span>
+                    <h3>Daily viral ideas</h3>
+                    <p>Fresh, niche-specific ideas every day so you never run out of content.</p>
+                </div>
+                <div class="card feature-item">
+                    <span class="feature-icon">🪝</span>
+                    <h3>Hooks that stop the scroll</h3>
+                    <p>High-retention hook lines optimized for 1–3 seconds of maximum impact.</p>
+                </div>
+                <div class="card feature-item">
+                    <span class="feature-icon">🎬</span>
+                    <h3>Shotlists & camera angles</h3>
+                    <p>Know exactly what to film: POV, close-ups, b-roll, transitions, and more.</p>
+                </div>
+                <div class="card feature-item">
+                    <span class="feature-icon">📈</span>
+                    <h3>Trend-aware suggestions</h3>
+                    <p>Ideas aligned with trending formats, sounds, and challenges in your niche.</p>
+                </div>
+                <div class="card feature-item">
+                    <span class="feature-icon">#️⃣</span>
+                    <h3>Hashtags & CTAs</h3>
+                    <p>Smart suggestions for hashtags and calls-to-action to boost reach and engagement.</p>
+                </div>
+                <div class="card feature-item">
+                    <span class="feature-icon">📱</span>
+                    <h3>For TikTok & Reels</h3>
+                    <p>Optimized for vertical, short-form content — no generic blog-style prompts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Demo Section (Updated with Slider) -->
+    <section id="demo">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>See what ViralSpark AI creates.</h2>
+                <p>Here’s an example of a session for a “Self-Improvement / Motivation” creator:</p>
+            </div>
+
+            <div class="slider-wrapper reveal">
+                <div class="slider-btn prev" id="slidePrev">❮</div>
+
+                <div class="demo-scroll-container" id="demoContainer">
+                    <!-- Idea Card 1 -->
+                    <div class="demo-card">
+                        <span class="card-badge" style="color: #facc15; border: 1px solid #facc15;">Hook + Story</span>
+                        <div class="demo-title">“POV: You finally cut off the person holding you back.”</div>
+                        <div class="demo-format">🎥 Story POV, dramatic lighting, 7–9 seconds</div>
+                        <div class="demo-cta">CTA: “Send this to someone who needs it.”</div>
+                    </div>
+
+                    <!-- Idea Card 2 -->
+                    <div class="demo-card">
+                        <span class="card-badge" style="color: var(--cyan); border: 1px solid var(--cyan);">List /
+                            Tips</span>
+                        <div class="demo-title">“3 habits that quietly ruined my confidence.”</div>
+                        <div class="demo-format">🎥 Talking head, jump cuts, on-screen text</div>
+                        <div class="demo-cta">CTA: “Save this for later.”</div>
+                    </div>
+
+                    <!-- Idea Card 3 -->
+                    <div class="demo-card">
+                        <span class="card-badge"
+                            style="color: var(--magenta); border: 1px solid var(--magenta);">Transformation</span>
+                        <div class="demo-title">“From overthinking everything to finally moving.”</div>
+                        <div class="demo-format">🎥 Before/after, montage style, music-led</div>
+                        <div class="demo-cta">CTA: “If you’re in the ‘before,’ follow for the ‘after.’”</div>
+                    </div>
+
+                    <!-- Idea Card 4 -->
+                    <div class="demo-card">
+                        <span class="card-badge" style="color: #ff4d4d; border: 1px solid #ff4d4d;">Hot Take</span>
+                        <div class="demo-title">“Motivation is useless if you don’t fix this first.”</div>
+                        <div class="demo-format">🎥 Close-up, direct eye contact, 6 seconds</div>
+                        <div class="demo-cta">CTA: “Agree or disagree?”</div>
+                    </div>
+
+                    <!-- Idea Card 5 (Extra for sliding) -->
+                    <div class="demo-card">
+                        <span class="card-badge" style="color: #4f46e5; border: 1px solid #4f46e5;">Tutorial</span>
+                        <div class="demo-title">“How to wake up at 5AM without feeling tired.”</div>
+                        <div class="demo-format">🎥 Time-lapse sunrise, voiceover, calm vibe</div>
+                        <div class="demo-cta">CTA: “Comment ‘5AM’ for my routine.”</div>
+                    </div>
+                </div>
+
+                <div class="slider-btn next" id="slideNext">❯</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Pricing Section -->
+    <section id="pricing">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Make content creation 10x faster.</h2>
+                <p>Start free. Upgrade when you’re ready to go all in.</p>
+            </div>
+
+            <div class="pricing-grid reveal">
+                <!-- Free -->
+                <div class="pricing-card card">
+                    <div class="plan-name">Free</div>
+                    <div class="price">€0 <span>/mo</span></div>
+                    <div class="plan-tagline">Test the flow</div>
+                    <ul class="features-list">
+                        <li>5 ideas per day</li>
+                        <li>Basic hooks & formats</li>
+                        <li>1 active niche</li>
+                    </ul>
+                    <a href="#cta" class="btn btn-secondary" style="margin-top: auto;">Join Waitlist</a>
+                </div>
+
+                <!-- Creator -->
+                <div class="pricing-card card featured" style="position: relative;">
+                    <span class="most-popular">Most Popular</span>
+                    <div class="plan-name text-cyan">Creator</div>
+                    <div class="price">€9 <span>/mo</span></div>
+                    <div class="plan-tagline">For serious solo creators</div>
+                    <ul class="features-list">
+                        <li>30 ideas per day</li>
+                        <li>Full hooks + shotlists</li>
+                        <li>3 active niches</li>
+                        <li>Save & favorite ideas</li>
+                    </ul>
+                    <a href="#cta" class="btn btn-primary" style="margin-top: auto;">Join Waitlist</a>
+                </div>
+
+                <!-- Pro -->
+                <div class="pricing-card card">
+                    <div class="plan-name">Pro</div>
+                    <div class="price">€29 <span>/mo</span></div>
+                    <div class="plan-tagline">For agencies & growth teams</div>
+                    <ul class="features-list">
+                        <li>Unlimited ideas</li>
+                        <li>Advanced scripts & angles</li>
+                        <li>Multiple client profiles</li>
+                        <li>Export ideas as CSV</li>
+                    </ul>
+                    <a href="#cta" class="btn btn-secondary" style="margin-top: auto;">Join Waitlist</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. FAQ Section -->
+    <section id="faq">
+        <div class="container reveal">
+            <div class="section-header">
+                <h2>Questions creators actually ask.</h2>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question">Do I need followers for this to work?</div>
+                    <div class="faq-answer">No. ViralSpark AI is designed to help you create consistent, high-quality
+                        content whether you have 0 followers or 100k.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Can I use it for both TikTok and Instagram Reels?</div>
+                    <div class="faq-answer">Yes. All ideas are optimized for vertical video and short-form formats like
+                        TikTok, Reels, and YouTube Shorts.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Will it post content for me?</div>
+                    <div class="faq-answer">Right now, ViralSpark AI focuses on strategy and ideas — hooks, scripts, and
+                        shotlists. You stay in control of recording and posting.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Can I cancel anytime?</div>
+                    <div class="faq-answer">Yes. No contracts, no hidden fees. Cancel whenever you want.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Is this just generic AI content?</div>
+                    <div class="faq-answer">No. You can specify your niche, style, and audience so the ideas feel like
+                        you — not like a random content generator.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. CTA / Waitlist Section (Tally Embed) -->
+    <section id="cta">
+        <div class="container reveal">
+            <h2>Be the creator who never runs out of ideas.</h2>
+            <p style="color: var(--text-muted); margin-top: 12px; margin-bottom: 32px;">Join the early access waitlist
+                and get first access when ViralSpark AI launches.</p>
+
+            <!-- Replaced Tally Embed with Button -->
+            <a href="https://tally.so/r/Y55y0B" target="_blank" class="btn btn-primary">GET EARLY ACCESS</a>
+
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 16px;">
+                🔥 Early access is limited to the first 500 creators.
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-flex">
+                <div>© 2023 ViralSpark AI. All rights reserved.</div>
+
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <!-- New Early Access Button -->
+                    <a href="https://tally.so/r/Y55y0B" target="_blank" class="btn btn-primary"
+                        style="font-size: 0.85rem; padding: 8px 20px; border-width: 1px;">Get Early Access</a>
+
+                    <div class="footer-links">
+                        <a href="#top">Privacy</a>
+                        <a href="#top">Terms</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // 1. Scroll Reveal Animation
+        // Uses IntersectionObserver to add 'in-view' class when elements scroll into view
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, observerOptions);
+
+            // Select all elements with class 'reveal'
+            const revealElements = document.querySelectorAll('.reveal');
+            revealElements.forEach(el => observer.observe(el));
+
+            // 2. Mobile Menu Toggle logic
+            const mobileToggle = document.getElementById('mobileToggle');
+            const navLinks = document.querySelector('.nav-links');
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', () => {
+                    navLinks.classList.toggle('active');
+                    const isOpen = navLinks.classList.contains('active');
+                    mobileToggle.textContent = isOpen ? '✕' : '☰';
+                });
+            }
+
+            // 3. Slider Logic
+            const demoContainer = document.getElementById('demoContainer');
+            const prevBtn = document.getElementById('slidePrev');
+            const nextBtn = document.getElementById('slideNext');
+
+            if (demoContainer && prevBtn && nextBtn) {
+                prevBtn.addEventListener('click', () => {
+                    demoContainer.scrollBy({ left: -340, behavior: 'smooth' });
+                });
+                nextBtn.addEventListener('click', () => {
+                    demoContainer.scrollBy({ left: 340, behavior: 'smooth' });
+                });
+            }
+
+            // 4. Intercept clicks for smooth scrolling (FIX FOR PREVIEW ENVIRONMENTS)
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault(); // Prevent browser default handling (which can block in iframes)
+
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+
+                    if (targetElement) {
+                        // Close mobile menu if open
+                        if (navLinks && navLinks.classList.contains('active')) {
+                            navLinks.classList.remove('active');
+                            if (mobileToggle) mobileToggle.textContent = '☰';
+                        }
+
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+    <script type="module" src="/index.tsx"></script>
+</body>
+
+</html>
